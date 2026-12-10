@@ -1,4 +1,4 @@
-"""JSFX rates.jos — montos en JCM (JOSFOX Constant Money). Sólo biblioteca estándar.
+"""JFX rates.jos — montos en JCM (JOSFOX Constant Money). Sólo biblioteca estándar.
 
     1 JCM = el poder de compra de 1.00 USD el 1 de enero de 2025.
 
@@ -27,7 +27,7 @@ import urllib.request
 from datetime import date, datetime, timedelta
 
 __version__ = "0.1.1"
-NOMBRE = "JSFX rates.jos"
+NOMBRE = "JFX rates.jos"
 POWERED_BY = "Powered by .jos — #JOSFOX.AI"
 EPOCA_CPI = "2025-01"
 UA = f"ratesjos/{__version__} (+https://github.com/josfox-jos/rates.jos)"

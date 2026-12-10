@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ratesjos"
 version = "0.1.1"
-description = "JSFX rates.jos — convierte cualquier monto a JCM (JOSFOX Constant Money) con datos oficiales de bancos centrales. Powered by .jos — #JOSFOX.AI"
+description = "JFX rates.jos — convierte cualquier monto a JCM (JOSFOX Constant Money) con datos oficiales de bancos centrales. Powered by .jos — #JOSFOX.AI"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.9"

@@ -1,4 +1,4 @@
-# JSFX rates.jos
+# JFX rates.jos
 
 Cualquier monto en **JCM** (JOSFOX Constant Money) con datos oficiales de bancos centrales.
 
@@ -6,9 +6,19 @@ Cualquier monto en **JCM** (JOSFOX Constant Money) con datos oficiales de bancos
 
 ## Usarlo (sin instalar nada)
 
+Con Node 18+:
+
+```
+npx github:josfox-jos/rates.jos 200 MXN
+```
+
+Con Python (requiere [uv](https://docs.astral.sh/uv/)):
+
 ```
 uvx --from git+https://github.com/josfox-jos/rates.jos ratesjos 200 MXN
 ```
+
+Los dos clientes usan las mismas fuentes y la misma fórmula, y dan el mismo número.
 
 ```
 200.00 MXN = 9.52 JCM
@@ -43,9 +53,10 @@ de qué fecha es cada dato.
 ## Desarrollo
 
 ```
-python -m unittest discover -s tests
+npm test                                  # Node, sin red
+python -m unittest discover -s tests      # Python, sin red
 ```
 
-Python 3.9+, sólo biblioteca estándar. Apache-2.0.
+Sin dependencias en los dos: Node 18+ (`bin/ratesjos.mjs`) y Python 3.9+ (`src/ratesjos`). Apache-2.0.
 
 Powered by .jos — #JOSFOX.AI
