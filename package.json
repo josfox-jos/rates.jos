@@ -1,6 +1,6 @@
 {
   "name": "ratesjos",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "JFX rates.jos — convierte cualquier monto a JCM con datos oficiales de bancos centrales. Powered by .jos — #JOSFOX.AI",
   "type": "module",
   "bin": { "ratesjos": "bin/ratesjos.mjs" },

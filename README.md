@@ -48,7 +48,28 @@ de qué fecha es cada dato.
 
 ## Códigos de salida
 
-`0` ok · `4` moneda no soportada · `5` fuente no disponible · `64` uso incorrecto
+`0` ok · `4` moneda no soportada · `5` fuente no disponible o dato inválido · `64` uso incorrecto
+
+Los avisos (dato viejo, Banxico cayó al H.10) van a stderr; `--json` los trae en `avisos`.
+
+## Qué no deja pasar
+
+Un número sale sólo si cada dato pasó estas revisiones; si no, código 5 y la razón.
+
+- **Red:** sólo HTTPS a los hosts oficiales de la tabla, sin seguir redirecciones (el
+  `BANXICO_TOKEN` no sale de banxico.org.mx), respuestas de 2 MB como máximo, 30 s por intento.
+- **Tipo de cambio:** número finito y positivo, fecha real y no futura, dentro de una banda
+  posible por moneda (atrapa un dato invertido o en otra escala). Más de 10 días: aviso;
+  más de 45: error.
+- **CPI:** el de enero 2025 debe ser 317.671, el publicado (la serie sin ajuste no se revisa);
+  ningún mes futuro ni escala rota. Más de 3 meses: aviso; más de 9: error.
+- **Entrada:** el monto es `200`, `1,000.50` o `0.5`; nada de `nan`, `inf`, negativos,
+  exponentes ni hex. Tope 10¹⁵. Opciones desconocidas: código 64.
+- **Fallas:** una respuesta malformada es código 5, nunca un stack trace. Si Banxico falla
+  se usa el H.10 y se avisa.
+
+Los dos clientes comparten constantes y casos de prueba (`tests/casos_monto.json`); las
+pruebas de Python fallan si el cliente Node se separa.
 
 ## Desarrollo
 
