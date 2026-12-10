@@ -92,6 +92,20 @@ Un número sale sólo si cada dato pasó estas revisiones; si no, código 5 y la
 Los tres clientes comparten constantes y casos de prueba (`tests/casos_monto.json`); las
 pruebas de Python fallan si el cliente Node se separa, y las de Go si Go se separa de Python.
 
+## Como biblioteca (Node)
+
+Para un servicio que necesita la tasa sola, sin CPI ni JCM:
+
+```js
+import { tipoDeCambio, tipoDeCambioFiscal } from 'ratesjos';
+await tipoDeCambio('MXN');       // { fecha, por_usd, fuente, avisos } — las mismas fuentes y defensas de arriba
+await tipoDeCambioFiscal();      // MXN «para pagos» del DOF: { para_pagos, fecha_fix, publicado_dof, por_usd, fuente, avisos }
+```
+
+La fiscal sale **sólo** de Banxico: el FIX se determina un día hábil, se publica en el DOF el siguiente
+y rige «para pagos» el día después de publicado, así que el de hoy es el penúltimo FIX anterior a hoy.
+Sin `BANXICO_TOKEN` o sin respuesta de Banxico es código 5; nunca cae al H.10.
+
 ## Desarrollo
 
 ```
