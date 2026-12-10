@@ -202,7 +202,9 @@ async function h10(m) {
   return { obs: leer(fuente, parseH10, t, m), fuente };
 }
 
-async function tipoDeCambio(m) {
+// Tipo de cambio de una moneda, sin CPI: lo que usa `convertir` y lo que un servicio de tasas consume como
+// biblioteca (import { tipoDeCambio } from 'ratesjos'). Mismas fuentes, mismas defensas.
+export async function tipoDeCambio(m) {
   const hoy = hoyLocal(), desde = new Date(hoy - 14 * 864e5);
   const avisos = [];
   let obs, fuente;
@@ -234,6 +236,30 @@ async function tipoDeCambio(m) {
   if (!obs.length) throw new RatesError(`${fuente} no devolvió datos de ${m}`);
   const [f, valor] = obs.sort()[obs.length - 1];
   return { fecha: f, por_usd: valor, fuente, avisos: [...avisos, ...validarTipoDeCambio(m, f, valor, fuente)] };
+}
+
+// ── Tasa fiscal (MXN) ───────────────────────────────────────────────────
+// Banxico: el FIX se determina cada día hábil, se publica en el DOF el día hábil siguiente y «para pagos»
+// se usa el publicado en el DOF el día hábil anterior. Con la serie del FIX basta: para pagos del día D es el
+// penúltimo FIX con fecha anterior a D (el último se publica en el DOF y rige hasta el día siguiente).
+// Comprobado contra la tabla de Banxico del 4 al 10 de diciembre de 2026 (test/ratesjos.test.mjs).
+export function paraPagos(obs, dia) {
+  const antes = obs.filter(([f]) => f < dia).sort();
+  if (antes.length < 2) throw new RatesError(`Banxico no devolvió FIX suficientes antes de ${dia}`);
+  const [fechaFix, valor] = antes[antes.length - 2];
+  return { para_pagos: dia, fecha_fix: fechaFix, publicado_dof: antes[antes.length - 1][0], por_usd: valor };
+}
+
+// La fiscal sólo sale de Banxico: sin token o sin respuesta es código 5, nunca el H.10 ni otra fuente.
+export async function tipoDeCambioFiscal(hoy = hoyLocal()) {
+  const tok = (process.env.BANXICO_TOKEN || '').trim();
+  if (!tok) throw new RatesError('la tasa fiscal sólo sale de Banxico y falta BANXICO_TOKEN');
+  const fuente = 'Banxico FIX (DOF, para pagos)';
+  const desde = new Date(hoy - 21 * 864e5);
+  const obs = leer(fuente, parseBanxico, await get(`https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF43718/datos/${iso(desde)}/${iso(hoy)}`,
+    { 'Bmx-Token': tok, Accept: 'application/json' }));
+  const r = paraPagos(obs, iso(hoy));
+  return { ...r, fuente, avisos: validarTipoDeCambio('MXN', r.fecha_fix, r.por_usd, fuente, hoy) };
 }
 
 async function cpi() {

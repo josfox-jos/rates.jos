@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   parseFred, parseBls, parseH10, parseBce, parseBoe, parseTrm, parseBanxico, parseMonto, parseMoneda,
-  validarTipoDeCambio, validarCpi, convertir, main, RatesError,
+  validarTipoDeCambio, validarCpi, convertir, main, RatesError, paraPagos, tipoDeCambioFiscal, tipoDeCambio,
 } from '../bin/ratesjos.mjs';
 
 const CASOS = JSON.parse(readFileSync(new URL('../tests/casos_monto.json', import.meta.url), 'utf8'));
@@ -96,3 +96,23 @@ test('CLI: códigos de uso', async (t) => {
   assert.equal(await main(['1', 'XYZ']), 4);
   assert.equal(await main(['--version']), 0);
 });
+
+// La tabla «Para pagos» de Banxico del 4 al 10 de diciembre de 2026, sacada sólo de la serie del FIX.
+test('fiscal: para pagos = penúltimo FIX antes del día (tabla de Banxico, 4–10 dic 2026)', () => {
+  const fix = [['2026-12-02', 19.6127], ['2026-12-03', 19.6772], ['2026-12-04', 19.7427], ['2026-12-07', 19.8195],
+    ['2026-12-08', 19.9158], ['2026-12-09', 19.759]];
+  const esperado = { '2026-12-04': 19.6127, '2026-12-05': 19.6772, '2026-12-06': 19.6772, '2026-12-07': 19.6772,
+    '2026-12-08': 19.7427, '2026-12-09': 19.8195, '2026-12-10': 19.9158 };
+  for (const [dia, v] of Object.entries(esperado)) assert.equal(paraPagos(fix, dia).por_usd, v, dia);
+  assert.deepEqual(paraPagos(fix, '2026-12-10'), { para_pagos: '2026-12-10', fecha_fix: '2026-12-08', publicado_dof: '2026-12-09', por_usd: 19.9158 });
+  assert.equal(codigo(() => paraPagos(fix, '2026-12-03')), 5);
+});
+
+test('fiscal: sin BANXICO_TOKEN es código 5 y no toca la red', async () => {
+  const antes = process.env.BANXICO_TOKEN; delete process.env.BANXICO_TOKEN;
+  const f = globalThis.fetch; globalThis.fetch = () => { throw new Error('no debía haber red'); };
+  try { await assert.rejects(tipoDeCambioFiscal(HOY), (e) => e instanceof RatesError && e.codigo === 5 && /BANXICO_TOKEN/.test(e.message)); }
+  finally { globalThis.fetch = f; if (antes !== undefined) process.env.BANXICO_TOKEN = antes; }
+});
+
+test('tipoDeCambio se exporta para usarse como biblioteca', () => assert.equal(typeof tipoDeCambio, 'function'));
