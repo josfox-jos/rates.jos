@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ratesjos"
+version = "0.1.1"
+description = "JSFX rates.jos — convierte cualquier monto a JCM (JOSFOX Constant Money) con datos oficiales de bancos centrales. Powered by .jos — #JOSFOX.AI"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.9"
+authors = [{ name = "JOSFOX" }]
+dependencies = []
+
+[project.scripts]
+ratesjos = "ratesjos.cli:main"
+
+[project.urls]
+Source = "https://github.com/josfox-jos/rates.jos"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ratesjos"]
