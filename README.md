@@ -4,27 +4,48 @@ Cualquier monto en **JCM** (JOSFOX Constant Money) con datos oficiales de bancos
 
 > 1 JCM = el poder de compra de 1.00 USD el 1 de enero de 2025.
 
-## Usarlo (sin instalar nada)
+## Usarlo
 
-Con Node 18+:
+**Node 18+** (npm), sin instalar:
 
 ```
 npx github:josfox-jos/rates.jos 200 MXN
 ```
 
-Con Python (requiere [uv](https://docs.astral.sh/uv/)):
+**Go 1.21+**, sin instalar:
+
+```
+go run github.com/josfox-jos/rates.jos/cmd/ratesjos@latest 200 MXN
+```
+
+o instalado, para tenerlo como `ratesjos` (y con los códigos de salida reales; `go run` los reporta como 1):
+
+```
+go install github.com/josfox-jos/rates.jos/cmd/ratesjos@latest
+ratesjos 200 MXN
+```
+
+**Python 3.9+** con pip:
+
+```
+pip install git+https://github.com/josfox-jos/rates.jos
+python -m ratesjos 200 MXN
+```
+
+o sin instalar, con [uv](https://docs.astral.sh/uv/):
 
 ```
 uvx --from git+https://github.com/josfox-jos/rates.jos ratesjos 200 MXN
 ```
 
-Los dos clientes usan las mismas fuentes y la misma fórmula, y dan el mismo número.
+Los tres clientes usan las mismas fuentes, la misma fórmula y las mismas defensas, y dan el
+mismo número.
 
 ```
-200.00 MXN = 9.52 JCM
+200.00 MXN = 9.53 JCM
   tipo de cambio 19.7440 MXN/USD · Reserva Federal H.10 · 2026-12-04
   CPI-US 2026-10 337.511 vs 2025-01 317.671 · FRED CPIAUCNS
-  Powered by .jos — #JOSFOX.AI
+  JFX rates.jos · Powered by .jos — #JOSFOX.AI
 ```
 
 `--json` para máquinas, `--monedas` para la lista.
@@ -68,16 +89,17 @@ Un número sale sólo si cada dato pasó estas revisiones; si no, código 5 y la
 - **Fallas:** una respuesta malformada es código 5, nunca un stack trace. Si Banxico falla
   se usa el H.10 y se avisa.
 
-Los dos clientes comparten constantes y casos de prueba (`tests/casos_monto.json`); las
-pruebas de Python fallan si el cliente Node se separa.
+Los tres clientes comparten constantes y casos de prueba (`tests/casos_monto.json`); las
+pruebas de Python fallan si el cliente Node se separa, y las de Go si Go se separa de Python.
 
 ## Desarrollo
 
 ```
 npm test                                  # Node, sin red
 python -m unittest discover -s tests      # Python, sin red
+go test ./...                             # Go, sin red
 ```
 
-Sin dependencias en los dos: Node 18+ (`bin/ratesjos.mjs`) y Python 3.9+ (`src/ratesjos`). Apache-2.0.
+Sin dependencias en los tres: Node 18+ (`bin/ratesjos.mjs`), Python 3.9+ (`src/ratesjos`) y Go 1.21+ (`cmd/ratesjos`). Apache-2.0.
 
 Powered by .jos — #JOSFOX.AI
